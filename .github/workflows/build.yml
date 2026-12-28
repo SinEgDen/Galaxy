@@ -12,7 +12,15 @@ jobs:
           channel: stable
       - run: flutter create --platforms=android --org io.github.sinegden --project-name galaxy .
       - run: rm -rf test
-      - run: flutter build apk --release
+      - run: flutter pub add firebase_core firebase_auth cloud_firestore
+      - run: sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/><application|' android/app/src/main/AndroidManifest.xml
+      - run: |
+          F=google-services.json
+          flutter build apk --release \
+            --dart-define=API_KEY=$(jq -r '.client[0].api_key[0].current_key' $F) \
+            --dart-define=APP_ID=$(jq -r '.client[] | select(.client_info.android_client_info.package_name=="io.github.sinegden.galaxy") | .client_info.mobilesdk_app_id' $F) \
+            --dart-define=SENDER_ID=$(jq -r '.project_info.project_number' $F) \
+            --dart-define=PROJECT_ID=$(jq -r '.project_info.project_id' $F)
       - run: gh release create v${{ github.run_number }} build/app/outputs/flutter-apk/app-release.apk --title "Galaxy ${{ github.run_number }}" --notes "APK"
         env:
           GH_TOKEN: ${{ github.token }}
