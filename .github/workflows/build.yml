@@ -13,7 +13,33 @@ jobs:
       - run: flutter create --platforms=android --org io.github.sinegden --project-name galaxy .
       - run: rm -rf test
       - run: flutter pub add firebase_core firebase_auth cloud_firestore
-      - run: sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/><application|' android/app/src/main/AndroidManifest.xml
+      - run: sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/><application|; s|android:label="galaxy"|android:label="Galaxy"|' android/app/src/main/AndroidManifest.xml
+      - run: |
+          pip install pillow
+          python3 - <<'EOF'
+          import glob, math, random
+          from PIL import Image, ImageDraw, ImageFilter
+          S = 1024
+          img = Image.new('RGBA', (S, S), (14, 8, 40, 255))
+          top = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+          d = ImageDraw.Draw(top)
+          random.seed(7)
+          for arm in range(3):
+              for i in range(260):
+                  t = i / 260
+                  a = arm * 2 * math.pi / 3 + t * 4.2
+                  r = 40 + t * 430
+                  x = S / 2 + math.cos(a) * r + random.uniform(-18, 18) * t
+                  y = S / 2 + math.sin(a) * r + random.uniform(-18, 18) * t
+                  s = 26 * (1 - t) + 4
+                  d.ellipse((x-s, y-s, x+s, y+s), fill=(int(255-120*t), int(190-80*t), 255, 255))
+          d.ellipse((442, 442, 582, 582), fill=(255, 240, 220, 255))
+          img = Image.alpha_composite(img, top.filter(ImageFilter.GaussianBlur(24)))
+          img = Image.alpha_composite(img, top)
+          for p in glob.glob('android/app/src/main/res/mipmap-*/ic_launcher.png'):
+              n = Image.open(p).width
+              img.resize((n, n), Image.LANCZOS).save(p)
+          EOF
       - run: |
           F=google-services.json
           flutter build apk --release \
