@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1081433595029",
+    "project_id": "galaxy-8e27c",
+    "storage_bucket": "galaxy-8e27c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1081433595029:android:1d11d74e6c534f0c648f9c",
+        "android_client_info": {
+          "package_name": "io.github.sinegden.galaxy"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAV32wPPaD8lOc3PrGVzb46z1-UVZokV3I"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
