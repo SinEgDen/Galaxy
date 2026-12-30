@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'call.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -101,8 +102,9 @@ class Galaxy extends StatelessWidget {
       builder: (context, child) => Space(child: child!),
       home: StreamBuilder<User?>(
         stream: FirebaseAuth.instance.authStateChanges(),
-        builder: (context, snapshot) =>
-            snapshot.data == null ? const LoginPage() : const HomePage(),
+        builder: (context, snapshot) => snapshot.data == null
+            ? const LoginPage()
+            : const CallListener(child: HomePage()),
       ),
     );
   }
@@ -499,6 +501,14 @@ class _ChatPageState extends State<ChatPage> {
               Expanded(child: Text(name, overflow: TextOverflow.ellipsis)),
             ]),
             actions: [
+              if (data != null && !group)
+                IconButton(
+                    onPressed: () => startCall(
+                        context,
+                        (data['members'] as List)
+                            .firstWhere((m) => m != me, orElse: () => me),
+                        name),
+                    icon: const Icon(Icons.call)),
               if (data != null)
                 IconButton(
                     onPressed: () => rename(data),
