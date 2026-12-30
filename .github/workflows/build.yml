@@ -12,7 +12,7 @@ jobs:
           channel: stable
       - run: flutter create --platforms=android --org io.github.sinegden --project-name galaxy .
       - run: rm -rf test
-      - run: flutter pub add firebase_core firebase_auth cloud_firestore image_picker flutter_webrtc
+      - run: flutter pub add firebase_core firebase_auth cloud_firestore image_picker flutter_webrtc record audioplayers
       - run: sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/><uses-permission android:name="android.permission.RECORD_AUDIO"/><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/><application|; s|android:label="galaxy"|android:label="Galaxy"|' android/app/src/main/AndroidManifest.xml
       - run: echo '-keep class org.webrtc.** { *; }' >> android/app/proguard-rules.pro
       - run: |
