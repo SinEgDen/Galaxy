@@ -6,6 +6,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'call.dart';
+import 'voice.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -429,6 +430,7 @@ class _ChatPageState extends State<ChatPage> {
   Widget bubble(String id, Map<String, dynamic> m, bool group) {
     final mine = m['from'] == me;
     final String? data = m['image'];
+    final String? audio = m['audio'];
     final image = data == null
         ? null
         : photos.putIfAbsent(id, () => MemoryImage(base64Decode(data)));
@@ -449,7 +451,10 @@ class _ChatPageState extends State<ChatPage> {
             if (group && !mine)
               Text('${m['from']}'.split('@').first,
                   style: const TextStyle(color: Color(0xFFE0A0FF))),
-            if (image != null)
+            if (audio != null)
+              VoiceBubble(
+                  key: ValueKey(id), data: audio, seconds: m['seconds'] ?? 0)
+            else if (image != null)
               GestureDetector(
                 onTap: () => Navigator.push(
                   context,
@@ -553,7 +558,11 @@ class _ChatPageState extends State<ChatPage> {
                               const InputDecoration(hintText: 'Сообщение'),
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      VoiceButton(
+                        onSend: (audio, seconds) => post(
+                            {'text': '', 'audio': audio, 'seconds': seconds},
+                            '🎤 Голосовое'),
+                      ),
                       IconButton.filled(
                           onPressed: send, icon: const Icon(Icons.send)),
                     ],
