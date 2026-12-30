@@ -12,7 +12,7 @@ jobs:
           channel: stable
       - run: flutter create --platforms=android --org io.github.sinegden --project-name galaxy .
       - run: rm -rf test
-      - run: flutter pub add firebase_core firebase_auth cloud_firestore
+      - run: flutter pub add firebase_core firebase_auth cloud_firestore image_picker
       - run: sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/><application|; s|android:label="galaxy"|android:label="Galaxy"|' android/app/src/main/AndroidManifest.xml
       - run: |
           pip install pillow
